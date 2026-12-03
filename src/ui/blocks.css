@@ -111,6 +111,11 @@
   }
 }
 
+/* The button of the full screen stands at the right end of the bar, also when the bar has no hero. */
+.eb-hud-full {
+  margin-left: auto;
+}
+
 .eb-hud-hero {
   display: flex;
   align-items: center;
@@ -744,6 +749,17 @@ html.eb-page-full {
 
   .eb-hud-xp {
     min-width: 130px;
+  }
+
+  /* The hero takes the row and the button of the full screen stays at its end, so the button needs no row of its own. */
+  .eb-hud-hero {
+    /* The row less the button and the gap, so the button stays on the same row. */
+    flex: 1 1 calc(100% - 72px);
+    min-width: 0;
+  }
+
+  .eb-hud-hero .eb-hud-xp {
+    flex: 1 1 auto;
   }
 
   /* Each part keeps its own height; the screen scrolls when they do not fit. */
