@@ -163,6 +163,8 @@ export const GameScreen = ({
         onMap={toMap}
         onLevel={onLevel}
         onPickHero={onSkinChange === undefined ? undefined : () => setPicking(true)}
+        full={full}
+        onFull={onFull}
       />
       <div className="eb-tabs" role="group" aria-label="Що показати">
         <button type="button" className="eb-btn eb-tab" aria-pressed={tab === "field"} onClick={() => setTab("field")}>
@@ -190,16 +192,6 @@ export const GameScreen = ({
             </button>
             <button type="button" className="eb-btn" onClick={onReset} disabled={editing}>
               <span aria-hidden="true">↺</span> Спочатку
-            </button>
-            <button
-              type="button"
-              className="eb-btn eb-btn-icon"
-              onClick={onFull}
-              aria-pressed={full}
-              aria-label={full ? "Вийти з повного екрана" : "На весь екран"}
-              title={full ? "Вийти з повного екрана (Esc)" : "На весь екран"}
-            >
-              <span aria-hidden="true">{full ? "⤡" : "⛶"}</span>
             </button>
           </div>
         </div>

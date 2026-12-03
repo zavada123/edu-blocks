@@ -109,8 +109,9 @@ const HeroBadge = ({
 }
 
 /**
- * The bar over the game: the way back to the map, the chapter with its levels, and the hero with the XP. A level
- * outside the course (a teacher's task) shows its title instead of the chapter.
+ * The bar over the game: the way back to the map, the chapter with its levels, the hero with the XP, and at the right
+ * end the button of the full screen. A level outside the course (a teacher's task) shows its title instead of the
+ * chapter.
  */
 export const Hud = ({
   level,
@@ -120,7 +121,9 @@ export const Hud = ({
   progress,
   onMap,
   onLevel,
-  onPickHero
+  onPickHero,
+  full,
+  onFull
 }: {
   readonly level: Level
   readonly skin: Skin
@@ -134,6 +137,10 @@ export const Hud = ({
   readonly onLevel: ((levelId: string) => void) | undefined
   /** Opens the choice of the hero; without it the portrait is only a picture. */
   readonly onPickHero: (() => void) | undefined
+  /** The game covers the screen now. */
+  readonly full: boolean
+  /** Opens or leaves the full screen. */
+  readonly onFull: () => void
 }) => {
   const chapter = chapterOf(level.id)
   return (
@@ -148,6 +155,16 @@ export const Hud = ({
         {chapter !== undefined && <ChapterLevels ids={chapter.levels} current={level.id} progress={progress} onLevel={onLevel} />}
       </div>
       {xpTotal !== undefined && <HeroBadge skin={skin} total={xpTotal} coins={coinsTotal} onPickHero={onPickHero} />}
+      <button
+        type="button"
+        className="eb-btn eb-btn-icon eb-btn-small eb-hud-full"
+        onClick={onFull}
+        aria-pressed={full}
+        aria-label={full ? "Вийти з повного екрана" : "На весь екран"}
+        title={full ? "Вийти з повного екрана (Esc)" : "На весь екран"}
+      >
+        <span aria-hidden="true">{full ? "⤡" : "⛶"}</span>
+      </button>
     </header>
   )
 }
