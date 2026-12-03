@@ -1,4 +1,4 @@
-import { type ReactNode, type Ref, useState } from "react"
+import { type ReactNode, type Ref, useLayoutEffect, useRef, useState } from "react"
 import type { HeroId } from "../core/heroes.ts"
 import type { Level } from "../core/level.ts"
 import type { RunResult } from "../core/program.ts"
@@ -42,6 +42,36 @@ export interface GameNavigation {
    * and gives back fewer `coins` and more `ownedHeroes`. Without it heroes with a price are not offered.
    */
   readonly onBuyHero?: (hero: HeroId) => void
+}
+
+/** The room under the field for its time line and buttons, when the stage does not set `--eb-under` (blocks.css). */
+const DEFAULT_UNDER_PX = 132
+
+/** The field frame and the stage bottom are this much narrower than the stage (blocks.css: `100cqw - 8px`). */
+const STAGE_SIDE_PX = 8
+
+/**
+ * The square field is as big as the height of the stage allows. The stage column takes only the width of that field
+ * (`--eb-stage-w` on the root, used by blocks.css), so no empty room stays at the sides of the field: the task and the
+ * editor get it. The stage height does not depend on the columns, so the measure is stable.
+ */
+const useStageWidth = () => {
+  const stageRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const stage = stageRef.current
+    const root = stage?.parentElement
+    if (stage === null || stage === undefined || root === null || root === undefined) return
+    const fit = () => {
+      const under = Number.parseFloat(getComputedStyle(stage).getPropertyValue("--eb-under"))
+      const field = stage.clientHeight - (Number.isNaN(under) ? DEFAULT_UNDER_PX : under)
+      root.style.setProperty("--eb-stage-w", `${Math.max(0, field + STAGE_SIDE_PX)}px`)
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(stage)
+    return () => observer.disconnect()
+  }, [])
+  return stageRef
 }
 
 /**
@@ -104,6 +134,7 @@ export const GameScreen = ({
   readonly children: ReactNode
 }) => {
   const [picking, setPicking] = useState(false)
+  const stageRef = useStageWidth()
   // On a phone the field and the program take turns on the screen; a wider screen shows both and hides the tabs.
   const [tab, setTab] = useState<"field" | "code">("field")
   const runFromCode = () => {
@@ -146,7 +177,7 @@ export const GameScreen = ({
           </button>
         )}
       </div>
-      <div className={fields === null ? "eb-stage" : "eb-stage eb-stage-fields"} role="group" aria-label="Поле">
+      <div ref={stageRef} className={fields === null ? "eb-stage" : "eb-stage eb-stage-fields"} role="group" aria-label="Поле">
         <div className="eb-field-frame eb-frame eb-wood">
           <Stage start={start} frames={result?.frames} time={player.time} skin={skin} scene={level.scene} />
         </div>

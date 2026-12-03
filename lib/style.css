@@ -442,7 +442,9 @@
   position: relative;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(300px, 1fr) minmax(380px, 1fr);
+  /* The field column is as wide as the square field (`--eb-stage-w`, GameScreen.tsx), at most half; the rest is for the
+     task and the editor. */
+  grid-template-columns: minmax(300px, min(var(--eb-stage-w, 50%), 50%)) minmax(380px, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr);
   grid-template-areas:
     "hud hud"
@@ -1929,7 +1931,7 @@ html.eb-page-full {
 }
 
 .rt-name {
-  padding: 0 0.2em;
+  padding: 0 0.15em;
   border-radius: 4px;
   background: var(--rt-name-bg, rgba(250, 204, 21, 0.35));
   color: var(--rt-name, #1b2230);
