@@ -3,7 +3,7 @@ on:
   push:
     branches: [improvement/task-wording]
 permissions:
-  contents: read
+  contents: write
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -17,3 +17,13 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build:lib
+      - name: Commit validated library artifacts to task branch only
+        if: github.ref == 'refs/heads/improvement/task-wording'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- lib/
+          if ! git diff --cached --quiet; then
+            git commit -m "build: refresh validated library artifacts"
+            git push origin HEAD:refs/heads/improvement/task-wording
+          fi
