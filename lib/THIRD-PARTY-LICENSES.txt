@@ -36,7 +36,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-@codemirror/commands@6.11.1
+@codemirror/commands@6.11.2
 License: MIT
 Home: git+https://code.haverbeke.berlin/codemirror/commands.git
 ================================================================================
@@ -176,7 +176,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-@codemirror/view@6.43.15
+@codemirror/view@6.44.2
 License: MIT
 Home: git+https://code.haverbeke.berlin/codemirror/view.git
 ================================================================================

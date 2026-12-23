@@ -28,6 +28,17 @@ export interface PyHost {
     readonly stopped?: (globals: ReadonlyMap<string, Value>) => void;
     /** Called when the program calls one of its own functions that has parameters, with the values it got. */
     readonly called?: (name: string, args: ReadonlyArray<Value>) => void;
+    /** The things of the place besides the hero, with the methods of each: `{ bell: ["ring"] }`. */
+    readonly tools?: PyTools;
+    /** The program calls a method of such a thing. `globals` are its variables at this moment. */
+    readonly tool?: (call: PyToolCall, line: number, globals: ReadonlyMap<string, Value>) => Value;
+}
+export type PyTools = Readonly<Record<string, ReadonlyArray<string>>>;
+/** `bell.ring("до")` as the host gets it. */
+export interface PyToolCall {
+    readonly tool: string;
+    readonly method: string;
+    readonly args: ReadonlyArray<Value>;
 }
 /** The run stops with no error: the hero is done, or the program ran too long. */
 export declare class Halt {

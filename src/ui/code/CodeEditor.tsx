@@ -1,5 +1,5 @@
 import { autocompletion, closeBrackets, closeBracketsKeymap, type Completion, type CompletionContext } from "@codemirror/autocomplete"
-import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands"
+import { defaultKeymap, history, historyKeymap, indentMore, indentWithTab } from "@codemirror/commands"
 import { python } from "@codemirror/lang-python"
 import { bracketMatching, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language"
 import { EditorState, type Extension, RangeSetBuilder, StateEffect, StateField } from "@codemirror/state"
@@ -7,6 +7,7 @@ import { Decoration, type DecorationSet, EditorView, highlightActiveLine, keymap
 import { tags } from "@lezer/highlight"
 import { useEffect, useRef } from "react"
 import { HERO_NAME, type PythonMethod } from "../../core/python/api.ts"
+import type { PyTools } from "../../core/python/interpreter.ts"
 
 /**
  * The code editor: CodeMirror with Python, four-space indents, hints for `hero.` and the lines the run marks — the
@@ -17,6 +18,10 @@ import { HERO_NAME, type PythonMethod } from "../../core/python/api.ts"
 export interface CodeEditorApi {
   /** Puts a line of code at the cursor, on a line of its own with the indent of the line it lands on. */
   readonly insert: (code: string) => void
+  /** Puts a piece of an expression at the cursor, in place of the selection. */
+  readonly insertInline: (code: string) => void
+  /** Moves the selected lines (or the line of the cursor) one level to the right: a phone has no Tab key. */
+  readonly indent: () => void
   /** Puts `code` in place of all the text, as one change the student can undo. */
   readonly replace: (code: string) => void
 }
@@ -69,8 +74,10 @@ const KEYWORD_COMPLETIONS: ReadonlyArray<Completion> = [
   { label: HERO_NAME, type: "variable", detail: "герой" }
 ]
 
-/** Hints: the methods of the level after `hero.`, keywords and the hero elsewhere. */
-const completions = (methods: ReadonlyArray<PythonMethod>) => (context: CompletionContext) => {
+const NO_TOOLS: PyTools = {}
+
+/** Hints: the methods of the level after `hero.` and after a thing of the place, keywords and names elsewhere. */
+const completions = (methods: ReadonlyArray<PythonMethod>, tools: PyTools) => (context: CompletionContext) => {
   const member = context.matchBefore(new RegExp(`\\b${HERO_NAME}\\.\\w*`))
   if (member !== null) {
     return {
@@ -78,9 +85,14 @@ const completions = (methods: ReadonlyArray<PythonMethod>) => (context: Completi
       options: methods.map((m) => ({ label: m.name, type: "method", apply: `${m.name}()`, detail: m.doc }))
     }
   }
+  for (const [tool, names] of Object.entries(tools)) {
+    const call = context.matchBefore(new RegExp(`\\b${tool}\\.\\w*`))
+    if (call !== null) return { from: call.from + tool.length + 1, options: names.map((label) => ({ label, type: "method", apply: `${label}(` })) }
+  }
   const word = context.matchBefore(/[\p{L}_][\p{L}\p{N}_]*/u)
   if (word === null || (word.from === word.to && !context.explicit)) return null
-  return { from: word.from, options: KEYWORD_COMPLETIONS }
+  const words = methods.length === 0 ? KEYWORD_COMPLETIONS.filter((c) => c.label !== HERO_NAME) : KEYWORD_COMPLETIONS
+  return { from: word.from, options: [...words, ...Object.keys(tools).map((label) => ({ label, type: "variable" }))] }
 }
 
 /** The colours of the code, from the tokens of the game screen (theme.css). */
@@ -116,6 +128,7 @@ const theme = (large: boolean): Extension =>
 export const CodeEditor = ({
   initial,
   methods,
+  tools = NO_TOOLS,
   large,
   runLine,
   errorLine,
@@ -125,6 +138,8 @@ export const CodeEditor = ({
   /** The program the editor opens with. Later changes of it are not applied: the student's text stays. */
   readonly initial: string
   readonly methods: ReadonlyArray<PythonMethod>
+  /** The things of the place besides the hero, for the hints. */
+  readonly tools?: PyTools
   readonly large: boolean
   readonly runLine: number | null
   readonly errorLine: number | null
@@ -158,7 +173,7 @@ export const CodeEditor = ({
           EditorState.tabSize.of(4),
           python(),
           syntaxHighlighting(highlight),
-          autocompletion({ override: [completions(methods)], icons: false }),
+          autocompletion({ override: [completions(methods, tools)], icons: false }),
           keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
           marksField,
           theme(large),
@@ -174,12 +189,20 @@ export const CodeEditor = ({
     viewRef.current = view
     const replace = (code: string) =>
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: code }, selection: { anchor: code.length }, scrollIntoView: true })
-    onReadyRef.current({ insert: (code) => insertLine(view, code), replace }, () => view.state.doc.toString())
+    const insertInline = (code: string) => {
+      view.dispatch(view.state.replaceSelection(code))
+      view.focus()
+    }
+    const indent = () => {
+      indentMore(view)
+      view.focus()
+    }
+    onReadyRef.current({ insert: (code) => insertLine(view, code), insertInline, indent, replace }, () => view.state.doc.toString())
     return () => {
       viewRef.current = null
       view.destroy()
     }
-  }, [methods, large])
+  }, [methods, tools, large])
 
   useEffect(() => {
     viewRef.current?.dispatch({ effects: setMarks.of({ run: runLine, error: errorLine }) })

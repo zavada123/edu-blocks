@@ -46,7 +46,20 @@ export interface PyTextMethod {
   readonly text: string
 }
 
-export type Value = number | string | boolean | null | PyList | PyFunction | PyBuiltin | PyHero | PyHeroMethod | PyListMethod | PyTextMethod
+/** A thing of a place that a program can use besides the hero: a bell, a needle, a till (`PyHost.tools`). */
+export interface PyTool {
+  readonly type: "tool"
+  readonly name: string
+}
+
+/** `bell.ring`: a method of such a thing, not called yet. */
+export interface PyToolMethod {
+  readonly type: "toolMethod"
+  readonly tool: string
+  readonly name: string
+}
+
+export type Value = number | string | boolean | null | PyList | PyFunction | PyBuiltin | PyHero | PyHeroMethod | PyListMethod | PyTextMethod | PyTool | PyToolMethod
 
 /** Items one list or text may hold, so a program cannot fill the memory. */
 export const MAX_ITEMS = 10_000
@@ -56,7 +69,7 @@ export const list = (items: Array<Value>): PyList => ({ type: "list", items })
 export const isList = (v: Value): v is PyList => typeof v === "object" && v !== null && v.type === "list"
 
 export const isCallable = (v: Value): boolean =>
-  typeof v === "object" && v !== null && v.type !== "list" && v.type !== "hero"
+  typeof v === "object" && v !== null && v.type !== "list" && v.type !== "hero" && v.type !== "tool"
 
 /** Built-in functions that are types in Python: `type(5)` gives `int`, and it prints as `<class 'int'>`. */
 export const TYPE_NAMES: ReadonlySet<string> = new Set(["int", "float", "str", "bool", "list", "NoneType", "function"])
@@ -69,6 +82,7 @@ export const pythonType = (v: Value): string => {
   if (typeof v === "string") return "str"
   if (v.type === "list") return "list"
   if (v.type === "hero") return "Hero"
+  if (v.type === "tool") return v.name
   if (v.type === "builtin" && TYPE_NAMES.has(v.name)) return "type"
   return v.type === "function" ? "function" : "method"
 }
@@ -81,6 +95,7 @@ export const typeName = (v: Value): string => {
   if (typeof v === "string") return "текст"
   if (v.type === "list") return "список"
   if (v.type === "hero") return "герой"
+  if (v.type === "tool") return "річ"
   return "функція"
 }
 
@@ -117,6 +132,10 @@ export const repr = (v: Value): string => {
       return TYPE_NAMES.has(v.name) ? `<class '${v.name}'>` : `<функція ${v.name}>`
     case "hero":
       return "hero"
+    case "tool":
+      return v.name
+    case "toolMethod":
+      return `<метод ${v.tool}.${v.name}>`
     case "heroMethod":
       return `<метод hero.${v.method.name}>`
     case "listMethod":

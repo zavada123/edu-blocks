@@ -220,6 +220,7 @@ Programs are limited to 300 blocks, the blocks of the level and 1,000 hero actio
 |---|---|
 | `edu-blocks/react` | The `EduBlocks` component, the hero roster `HEROES` with `heroOpen`, and the `EduBlocksProps`, `BlocksReport`, `HeroXp`, `Hero` and `Skin` types |
 | `edu-blocks/python` | The `EduPython` component (Python code instead of blocks) and its `EduPythonProps` and `PythonReport` types. It loads neither the Scratch VM nor the block editor |
+| `edu-blocks/land2` | The `CodeLand2` component («Земля коду 2.0»: a story in six chapters where a Python program runs a shop, bells, a needle and a tower), `decodeLand2`, `encodeLand2` and `NEW_LAND2_SAVE`. The rules are in `src/core/land2/`, the drawing in `src/ui/land2/`. The page gives the address of the asset packs (`packs`) and keeps the progress (`initial`, `onSave`) |
 | `edu-blocks/core` | Built-in `levels` and `solutions`, the hero roster `HEROES`, `judgeProgram`, `judgePython`, the field functions (`levelFields`, `judgeFields`, `judgePythonFields`, `combineFields`), `brokenProgram`, `brokenSource`, `programSource`, `readProgram`, `PYTHON_METHODS`, `checkProgram`, `adviseRun`, the level kit, the XP functions, the world model and limits. No React and no VM, safe for Node |
 | `edu-blocks/style.css` | Styles of the game screen, with its fonts inside (about 150 kB) |
 | `edu-blocks/blocks-media/*` | Block icons to serve from your site |

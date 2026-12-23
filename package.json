@@ -39,6 +39,10 @@
       "types": "./lib/types/python.d.ts",
       "import": "./lib/python.js"
     },
+    "./land2": {
+      "types": "./lib/types/land2.d.ts",
+      "import": "./lib/land2.js"
+    },
     "./style.css": "./lib/style.css",
     "./blocks-media/*": "./lib/blocks-media/*",
     "./assets/*": "./assets/*"

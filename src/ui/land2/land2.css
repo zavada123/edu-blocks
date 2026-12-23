@@ -1,0 +1,517 @@
+/* «Земля коду 2.0»: the field and the program side by side, one above the other on a phone. */
+
+.l2-root {
+  --l2-sea: #2f8f93;
+  --l2-deep: #123c46;
+  --l2-deeper: #0c2c34;
+  --l2-ink: #17262b;
+  --l2-soft: #e4eff0;
+  --l2-paper: #fff6e2;
+  --l2-paper-deep: #eadfc4;
+  --l2-sun: #ffc93c;
+  --l2-ok: #2c8a4b;
+  --l2-no: #8e2028;
+  /* The code editor takes its colours from the tokens of the game screen (theme.css), which stand on `.eb-root`. */
+  --eb-edge: #24160d;
+  --eb-gold: #f2b53a;
+  --eb-bad: #e0434c;
+  --eb-bad-soft: #f6d3c8;
+  --eb-code-bg: #17262b;
+  --eb-code-head: #22343b;
+  --eb-code-fg: #eef6f6;
+  --eb-code-num: #8fa8ae;
+  --eb-code-kw: #f2b53a;
+  --eb-code-fn: #8fd0f0;
+  --eb-code-num-lit: #f0a36b;
+  --eb-code-str: #a9d77a;
+  --eb-code-comment: #98a29c;
+  --eb-code-run: #2d5c3c;
+  --eb-code-error: #7a2229;
+  --eb-font-text: "Edu Text", "Segoe UI", system-ui, sans-serif;
+  --eb-font-code: "Edu Code", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+  container: l2 / inline-size;
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--l2-sea);
+  color: var(--l2-ink);
+  font-family: var(--eb-font-text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.l2-root *,
+.l2-root *::before,
+.l2-root *::after {
+  box-sizing: border-box;
+}
+
+.l2-root p,
+.l2-root h1,
+.l2-root h2,
+.l2-root h3 {
+  margin: 0;
+}
+
+.l2-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.l2-head h1 {
+  color: #fff;
+  font-size: clamp(22px, 3cqi, 32px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.l2-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--l2-soft);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.l2-root .l2-btn:focus-visible,
+.l2-root .l2-chapter:focus-visible {
+  outline: 3px solid var(--l2-sun);
+  outline-offset: 2px;
+}
+
+.l2-go {
+  flex: 1 1 150px;
+  background: var(--l2-ok);
+  color: #fff;
+  font-weight: 700;
+}
+
+.l2-quiet {
+  background: var(--l2-paper-deep);
+}
+
+.l2-small {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 14px;
+}
+
+.l2-open-book {
+  background: var(--l2-sun);
+  font-weight: 700;
+}
+
+.l2-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Chapters and stages */
+
+.l2-chapters {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.l2-chapter {
+  min-height: 44px;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--l2-deep);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.l2-chapter small {
+  display: block;
+  color: #b9dcdd;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.l2-chapter:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.l2-chapter[aria-current] {
+  background: var(--l2-sun);
+  color: var(--l2-ink);
+}
+
+.l2-chapter[aria-current] small {
+  color: #4a3a05;
+}
+
+.l2-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.l2-stages .l2-btn {
+  background: #d5eaea;
+  font-size: 15px;
+}
+
+.l2-stages .l2-btn[aria-current] {
+  background: var(--l2-sun);
+}
+
+.l2-stages .l2-btn:disabled {
+  background: #1f6d73;
+  color: #d5eaea;
+  cursor: default;
+}
+
+/* The field */
+
+.l2-play {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--l2-deep);
+}
+
+.l2-stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.l2-field {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 12 / 7;
+  image-rendering: pixelated;
+}
+
+.l2-under {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.l2-now {
+  display: none;
+  overflow: hidden;
+  padding: 6px 12px 0;
+  color: #fff;
+  font: 14px/22px var(--eb-font-code);
+  white-space: nowrap;
+}
+
+.l2-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 56px;
+  padding: 10px 12px;
+}
+
+.l2-day {
+  padding: 4px 10px;
+  border: 1px dashed #6fa5aa;
+  border-radius: 6px;
+  color: #b9dcdd;
+  font-size: 14px;
+}
+
+.l2-day.l2-on {
+  border: 1px solid var(--l2-sun);
+  background: var(--l2-sun);
+  color: var(--l2-ink);
+}
+
+.l2-day.l2-ok {
+  border: 1px solid var(--l2-ok);
+  background: var(--l2-ok);
+  color: #fff;
+}
+
+.l2-day.l2-no {
+  border: 1px solid #c8323a;
+  background: #c8323a;
+  color: #fff;
+}
+
+.l2-box {
+  padding: 3px 8px;
+  border: 2px solid #9a6b2f;
+  border-radius: 6px;
+  background: #fff6e2;
+  font: 15px/1.4 var(--eb-font-code);
+}
+
+.l2-box-str {
+  border-color: #3e68a8;
+  background: #e6f0ff;
+}
+
+.l2-root .l2-say {
+  flex: 1;
+  min-height: 64px;
+  padding: 14px 16px;
+  background: var(--l2-deeper);
+  color: #fff;
+  font-size: 19px;
+}
+
+.l2-root .l2-say-good {
+  background: #23753e;
+}
+
+.l2-root .l2-say-bad {
+  background: var(--l2-no);
+}
+
+.l2-next {
+  border-radius: 0;
+  background: var(--l2-sun);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* The story */
+
+.l2-talk {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  padding: 16px;
+  background: var(--l2-paper);
+}
+
+.l2-face {
+  width: 88px;
+  height: 88px;
+  border-radius: 8px;
+  background: #cfe3e4;
+  image-rendering: pixelated;
+}
+
+.l2-speech {
+  min-height: 88px;
+}
+
+.l2-speech:first-child {
+  grid-column: 1 / -1;
+}
+
+.l2-who {
+  color: #7a4d1a;
+}
+
+.l2-root .l2-words {
+  margin-top: 2px;
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+.l2-talk-buttons {
+  grid-column: 1 / -1;
+}
+
+/* The program */
+
+.l2-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  background: #fff;
+}
+
+.l2-about {
+  font-size: 17px;
+}
+
+.l2-editor {
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.l2-editor .eb-code,
+.l2-editor .eb-code .cm-editor {
+  height: auto;
+  min-height: 206px;
+}
+
+.l2-editor .cm-scroller {
+  font-variant-ligatures: none;
+}
+
+.l2-size {
+  color: #40565c;
+  font-size: 14px;
+}
+
+.l2-size-over {
+  color: var(--l2-no);
+  font-weight: 700;
+}
+
+.l2-chip {
+  padding: 6px 10px;
+  font: 14px/1.3 var(--eb-font-code);
+  font-variant-ligatures: none;
+  text-align: left;
+}
+
+.l2-review {
+  margin-top: 12px;
+  background: var(--l2-deep);
+  color: #fff;
+}
+
+/* The Book */
+
+.l2-book {
+  width: min(680px, calc(100vw - 24px));
+  max-height: 86vh;
+  margin: auto;
+  overflow: auto;
+  padding: 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--l2-paper);
+  color: var(--l2-ink);
+  font-size: 17px;
+}
+
+.l2-book::backdrop {
+  background: rgb(8 32 38 / 0.7);
+}
+
+.l2-book h2 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.l2-root .l2-book h3 {
+  margin-top: 18px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.l2-book ol {
+  margin: 6px 0 0;
+  padding-left: 26px;
+  list-style: decimal;
+}
+
+.l2-book li {
+  margin: 6px 0;
+}
+
+.l2-question {
+  color: #7a4d1a;
+}
+
+.l2-lost {
+  color: #6a5c36;
+}
+
+.l2-count {
+  font-weight: 600;
+}
+
+/* A small screen: the field stays in sight while the player reads and changes the program. */
+
+@container l2 (max-width: 1000px) {
+  .l2-chapters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container l2 (max-width: 800px) {
+  .l2-play {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+
+  .l2-stage {
+    position: sticky;
+    z-index: 2;
+    top: var(--l2-top, 0px);
+    background: var(--l2-deep);
+  }
+
+  .l2-now {
+    display: block;
+  }
+
+  .l2-info {
+    min-height: 46px;
+    padding: 6px 12px;
+  }
+
+  .l2-root .l2-say,
+  .l2-say {
+    min-height: 0;
+    padding: 8px 12px;
+    font-size: 16px;
+  }
+
+  .l2-side {
+    border-radius: 0 0 12px 12px;
+  }
+}
+
+@container l2 (max-width: 560px) {
+  .l2-chapters,
+  .l2-stages {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .l2-chapter {
+    flex: 0 0 148px;
+  }
+
+  .l2-stages .l2-btn {
+    flex: none;
+  }
+
+  .l2-talk {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .l2-face {
+    width: 64px;
+    height: 64px;
+  }
+
+  .l2-root .l2-words {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 600px) {
+  .l2-root {
+    padding: 12px 10px;
+    border-radius: 14px;
+  }
+}
