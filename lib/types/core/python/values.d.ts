@@ -37,7 +37,18 @@ export interface PyTextMethod {
     readonly name: TextMethodName;
     readonly text: string;
 }
-export type Value = number | string | boolean | null | PyList | PyFunction | PyBuiltin | PyHero | PyHeroMethod | PyListMethod | PyTextMethod;
+/** A thing of a place that a program can use besides the hero: a bell, a needle, a till (`PyHost.tools`). */
+export interface PyTool {
+    readonly type: "tool";
+    readonly name: string;
+}
+/** `bell.ring`: a method of such a thing, not called yet. */
+export interface PyToolMethod {
+    readonly type: "toolMethod";
+    readonly tool: string;
+    readonly name: string;
+}
+export type Value = number | string | boolean | null | PyList | PyFunction | PyBuiltin | PyHero | PyHeroMethod | PyListMethod | PyTextMethod | PyTool | PyToolMethod;
 /** Items one list or text may hold, so a program cannot fill the memory. */
 export declare const MAX_ITEMS = 10000;
 export declare const list: (items: Array<Value>) => PyList;

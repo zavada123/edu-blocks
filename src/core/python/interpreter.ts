@@ -51,6 +51,19 @@ export interface PyHost {
   readonly stopped?: (globals: ReadonlyMap<string, Value>) => void
   /** Called when the program calls one of its own functions that has parameters, with the values it got. */
   readonly called?: (name: string, args: ReadonlyArray<Value>) => void
+  /** The things of the place besides the hero, with the methods of each: `{ bell: ["ring"] }`. */
+  readonly tools?: PyTools
+  /** The program calls a method of such a thing. `globals` are its variables at this moment. */
+  readonly tool?: (call: PyToolCall, line: number, globals: ReadonlyMap<string, Value>) => Value
+}
+
+export type PyTools = Readonly<Record<string, ReadonlyArray<string>>>
+
+/** `bell.ring("до")` as the host gets it. */
+export interface PyToolCall {
+  readonly tool: string
+  readonly method: string
+  readonly args: ReadonlyArray<Value>
 }
 
 /** The run stops with no error: the hero is done, or the program ran too long. */
@@ -161,7 +174,7 @@ class Interpreter {
   private *expressionStatement(expr: Expr): Steps<void> {
     const value = yield* this.eval(expr)
     if (expr.k !== "call" && isCallable(value)) {
-      const shown = expr.k === "attribute" ? `${HERO_NAME}.${expr.name}` : expr.k === "name" ? expr.id : "функцію"
+      const shown = expr.k === "attribute" ? `${expr.object.k === "name" ? expr.object.id : HERO_NAME}.${expr.name}` : expr.k === "name" ? expr.id : "функцію"
       throw new PyError(`Щоб виконати ${shown}, додай дужки: ${shown}()`, expr.line)
     }
   }
@@ -288,14 +301,29 @@ class Interpreter {
     }
     const value = this.globals.get(name) ?? this.builtins.get(name)
     if (value !== undefined) return value
+    if (this.methodsOf(name) !== null) return { type: "tool", name }
     throw new PyError(this.unknownName(name), line)
+  }
+
+  /** The methods of a thing of the place, or null when there is no such thing. */
+  private methodsOf(tool: string): ReadonlyArray<string> | null {
+    const { tools } = this.host
+    return tools !== undefined && Object.hasOwn(tools, tool) ? (tools[tool] ?? null) : null
+  }
+
+  private toolMethod(tool: string, name: string, line: number): Value {
+    const methods = this.methodsOf(tool) ?? []
+    if (methods.includes(name)) return { type: "toolMethod", tool, name }
+    const guess = closest(name, methods)
+    const tail = guess === null ? `. Можна: ${methods.map((m) => `${tool}.${m}()`).join(", ")}` : `: може, ${tool}.${guess}()?`
+    throw new PyError(`${tool} не вміє .${name}()${tail}`, line)
   }
 
   private unknownName(name: string): string {
     const lower = name.toLowerCase()
     if (lower === "true" || lower === "false" || lower === "none") return `Пиши ${lower[0]?.toUpperCase()}${lower.slice(1)} з великої літери`
     if (KEYWORDS.has(lower)) return `Python розрізняє великі й малі літери: пиши «${lower}»`
-    const known = [...this.globals.keys(), ...(this.scope?.vars.keys() ?? []), ...this.builtins.keys()]
+    const known = [...this.globals.keys(), ...(this.scope?.vars.keys() ?? []), ...this.builtins.keys(), ...Object.keys(this.host.tools ?? {})]
     // A Ukrainian word without quotes is almost always words the student meant to print, not a name.
     if (/[а-яіїєґ]/i.test(name)) return `Python не знає імені «${name}». Якщо це слова, візьми їх у лапки: "${name}"`
     const guess = closest(name, known)
@@ -310,6 +338,7 @@ class Interpreter {
       const guess = closest(name, TEXT_METHODS)
       throw new PyError(`У тексту немає методу .${name}()${guess === null ? `. Можна: ${TEXT_METHODS.map((m) => `.${m}()`).join(", ")}` : `: може, .${guess}()?`}`, line)
     }
+    if (typeof object === "object" && object !== null && object.type === "tool") return this.toolMethod(object.name, name, line)
     if (typeof object !== "object" || object === null || object.type !== "hero") {
       throw new PyError(`У значення типу «${typeName(object)}» немає «.${name}»`, line)
     }
@@ -325,7 +354,7 @@ class Interpreter {
   // Calls
 
   private *call(fn: Value, args: ReadonlyArray<Value>, line: number): Steps<Value> {
-    if (typeof fn !== "object" || fn === null || fn.type === "list" || fn.type === "hero") {
+    if (typeof fn !== "object" || fn === null || fn.type === "list" || fn.type === "hero" || fn.type === "tool") {
       throw new PyError(`${repr(fn)} — це ${typeName(fn)}, а не функція: дужки () після нього зайві`, line)
     }
     switch (fn.type) {
@@ -339,6 +368,8 @@ class Interpreter {
         return this.listCall(fn.name, fn.list, args, line)
       case "textMethod":
         return textCall(fn.name, fn.text, args, line)
+      case "toolMethod":
+        return this.host.tool?.({ tool: fn.tool, method: fn.name, args }, line, this.globals) ?? null
     }
   }
 
